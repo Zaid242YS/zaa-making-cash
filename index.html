@@ -1,0 +1,571 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Flow Forecaster | Business Tools by Prof Zaid</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .education-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.08), rgba(118, 75, 162, 0.08));
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 35px;
+        }
+
+        .education-box h2 {
+            color: #667eea;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+
+        .education-box p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .calculator-section {
+            background: #f8f9fa;
+            padding: 35px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .calculator-section h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-hint {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            display: none;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            padding: 35px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border: 2px solid #667eea;
+        }
+
+        .results-section.show {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-section h2 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .summary-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 1.6em;
+            font-weight: 600;
+        }
+
+        .positive {
+            color: #28a745;
+        }
+
+        .negative {
+            color: #dc3545;
+        }
+
+        .neutral {
+            color: #667eea;
+        }
+
+        .forecast-table {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+
+        .forecast-table h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .forecast-table table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .forecast-table th,
+        .forecast-table td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .forecast-table th:first-child,
+        .forecast-table td:first-child {
+            text-align: left;
+        }
+
+        .forecast-table th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .alert-box {
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-box.warning {
+            border-left-color: #ffc107;
+        }
+
+        .alert-box.success {
+            border-left-color: #28a745;
+        }
+
+        .alert-box h3 {
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 25px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #667eea;
+        }
+
+        .back-link:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .tips-section {
+            margin-top: 30px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .tips-section h3 {
+            color: #856404;
+            font-size: 1.2em;
+            margin-bottom: 12px;
+        }
+
+        .tips-section ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+
+        .tips-section li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Cash Flow Forecaster</h1>
+            <p>Project your business's financial health and avoid cash crunches</p>
+        </div>
+
+        <div class="content">
+            <div class="education-box">
+                <h2>💡 Why Cash Flow Matters More Than Profit</h2>
+                <p><strong>Cash flow</strong> is the lifeblood of any business. You can be profitable on paper but still go bankrupt if you run out of cash. This tool helps you project when money comes in versus when it goes out.</p>
+                <p><strong>The critical difference:</strong> Profit is an accounting concept (revenue minus expenses). Cash flow is real money in your bank account. A $100,000 sale doesn't help if the customer pays in 90 days but your rent is due tomorrow.</p>
+                <p><strong>Common cash flow killers:</strong> Slow-paying customers, seasonal sales dips, rapid growth requiring inventory investment, unexpected expenses, and poor timing between inflows and outflows.</p>
+            </div>
+
+            <div class="calculator-section">
+                <h2>Project Your Cash Flow</h2>
+
+                <div class="input-group">
+                    <label for="startingCash">Starting Cash Balance ($)</label>
+                    <input type="number" id="startingCash" placeholder="25000" step="0.01" min="0">
+                    <div class="input-hint">How much cash you have right now</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="monthlyRevenue">Expected Monthly Revenue ($)</label>
+                    <input type="number" id="monthlyRevenue" placeholder="50000" step="0.01" min="0">
+                    <div class="input-hint">Average sales revenue per month</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="collectionDelay">Payment Collection Delay (Days)</label>
+                    <input type="number" id="collectionDelay" placeholder="30" step="1" min="0" max="180">
+                    <div class="input-hint">How long before customers actually pay</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="monthlyExpenses">Monthly Operating Expenses ($)</label>
+                    <input type="number" id="monthlyExpenses" placeholder="35000" step="0.01" min="0">
+                    <div class="input-hint">Fixed costs (rent, salaries, utilities, etc.)</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="variableExpenses">Variable Expenses (% of Revenue)</label>
+                    <input type="number" id="variableExpenses" placeholder="25" step="0.1" min="0" max="100">
+                    <div class="input-hint">Costs that vary with sales (materials, commissions)</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="forecastMonths">Forecast Period (Months)</label>
+                    <input type="number" id="forecastMonths" placeholder="6" step="1" min="1" max="24">
+                    <div class="input-hint">How many months to project (1-24)</div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateCashFlow()">Generate Cash Flow Forecast</button>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <h2>📊 Your Cash Flow Projection</h2>
+
+                <div id="alertContainer"></div>
+
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <div class="summary-label">Ending Cash Balance</div>
+                        <div class="summary-value" id="endingCash">-</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Lowest Cash Point</div>
+                        <div class="summary-value" id="lowestCash">-</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Net Cash Change</div>
+                        <div class="summary-value" id="netChange">-</div>
+                    </div>
+                </div>
+
+                <div class="forecast-table">
+                    <h3>Month-by-Month Projection</h3>
+                    <table id="forecastTable">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Cash In</th>
+                                <th>Cash Out</th>
+                                <th>Net Flow</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forecastBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tips-section">
+                <h3>💡 Pro Tips for Managing Cash Flow</h3>
+                <ul>
+                    <li><strong>Build a cash reserve:</strong> Aim for 3-6 months of operating expenses in the bank</li>
+                    <li><strong>Speed up collections:</strong> Offer discounts for early payment, require deposits</li>
+                    <li><strong>Delay payments strategically:</strong> Take full payment terms from suppliers when cash is tight</li>
+                    <li><strong>Plan for seasonality:</strong> If sales fluctuate, save during good months for lean periods</li>
+                    <li><strong>Monitor weekly:</strong> Don't wait until month-end to check your cash position</li>
+                    <li><strong>Line of credit:</strong> Establish financing before you need it, not during a crisis</li>
+                </ul>
+            </div>
+
+
+        </div>
+    </div>
+
+    <script>
+        function calculateCashFlow() {
+            const startingCash = parseFloat(document.getElementById('startingCash').value);
+            const monthlyRevenue = parseFloat(document.getElementById('monthlyRevenue').value);
+            const collectionDelay = parseInt(document.getElementById('collectionDelay').value);
+            const monthlyExpenses = parseFloat(document.getElementById('monthlyExpenses').value);
+            const variableExpenses = parseFloat(document.getElementById('variableExpenses').value);
+            const forecastMonths = parseInt(document.getElementById('forecastMonths').value);
+
+            if (isNaN(startingCash) || isNaN(monthlyRevenue) || isNaN(collectionDelay) || 
+                isNaN(monthlyExpenses) || isNaN(variableExpenses) || isNaN(forecastMonths)) {
+                alert('Please fill in all fields with valid numbers.');
+                return;
+            }
+
+            if (forecastMonths < 1 || forecastMonths > 24) {
+                alert('Please enter a forecast period between 1 and 24 months.');
+                return;
+            }
+
+            const delayMonths = Math.floor(collectionDelay / 30);
+            const variableCost = monthlyRevenue * (variableExpenses / 100);
+            const totalMonthlyExpenses = monthlyExpenses + variableCost;
+
+            let cashBalance = startingCash;
+            let lowestCash = startingCash;
+            let forecastData = [];
+
+            for (let month = 1; month <= forecastMonths; month++) {
+                const cashIn = month > delayMonths ? monthlyRevenue : 0;
+                const cashOut = totalMonthlyExpenses;
+                const netFlow = cashIn - cashOut;
+                cashBalance += netFlow;
+
+                if (cashBalance < lowestCash) {
+                    lowestCash = cashBalance;
+                }
+
+                forecastData.push({
+                    month: month,
+                    cashIn: cashIn,
+                    cashOut: cashOut,
+                    netFlow: netFlow,
+                    balance: cashBalance
+                });
+            }
+
+            displayResults(forecastData, startingCash, lowestCash, cashBalance, delayMonths);
+        }
+
+        function displayResults(data, startingCash, lowestCash, endingCash, delayMonths) {
+            const netChange = endingCash - startingCash;
+
+            document.getElementById('endingCash').textContent = formatCurrency(endingCash);
+            document.getElementById('endingCash').className = 'summary-value ' + (endingCash >= 0 ? 'positive' : 'negative');
+
+            document.getElementById('lowestCash').textContent = formatCurrency(lowestCash);
+            document.getElementById('lowestCash').className = 'summary-value ' + (lowestCash >= 0 ? 'positive' : 'negative');
+
+            document.getElementById('netChange').textContent = formatCurrency(netChange);
+            document.getElementById('netChange').className = 'summary-value ' + (netChange >= 0 ? 'positive' : 'negative');
+
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = '';
+
+            if (lowestCash < 0) {
+                alertContainer.innerHTML = `
+                    <div class="alert-box">
+                        <h3>⚠️ Cash Crunch Warning!</h3>
+                        <p>Your business will run out of cash at some point during this period. You'll need to arrange financing, reduce expenses, or accelerate collections to avoid serious problems.</p>
+                    </div>
+                `;
+            } else if (lowestCash < 10000) {
+                alertContainer.innerHTML = `
+                    <div class="alert-box warning">
+                        <h3>⚠️ Low Cash Warning</h3>
+                        <p>Your cash balance gets dangerously low (${formatCurrency(lowestCash)}). Build a larger buffer or arrange a line of credit for emergencies.</p>
+                    </div>
+                `;
+            } else if (endingCash > startingCash * 2) {
+                alertContainer.innerHTML = `
+                    <div class="alert-box success">
+                        <h3>✅ Strong Cash Position</h3>
+                        <p>Your cash flow is healthy and growing. Consider reinvesting excess cash into growth opportunities or building reserves for future expansion.</p>
+                    </div>
+                `;
+            }
+
+            if (delayMonths > 0) {
+                alertContainer.innerHTML += `
+                    <div class="alert-box warning" style="margin-top: 15px;">
+                        <h3>⏱️ Collection Delay Impact</h3>
+                        <p>Your ${delayMonths}-month payment delay means you won't see revenue for ${delayMonths} month(s). This creates an initial cash gap you must plan for.</p>
+                    </div>
+                `;
+            }
+
+            const tbody = document.getElementById('forecastBody');
+            tbody.innerHTML = '';
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>Month ${row.month}</td>
+                    <td>${formatCurrency(row.cashIn)}</td>
+                    <td>${formatCurrency(row.cashOut)}</td>
+                    <td class="${row.netFlow >= 0 ? 'positive' : 'negative'}">${formatCurrency(row.netFlow)}</td>
+                    <td class="${row.balance >= 0 ? 'positive' : 'negative'}"><strong>${formatCurrency(row.balance)}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('resultsSection').classList.add('show');
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function formatCurrency(amount) {
+            return '$' + amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        calculateCashFlow();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
